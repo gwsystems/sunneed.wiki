@@ -1,5 +1,5 @@
-### Power
-In our case we typically have constant voltage sources that mostly deliver a constant potential difference. The power consumption of the device is its voltage multiplied by how much current it draws. Since we have a mostly constant voltage we can re-word that to be Power=V<sup>2</sup>/R. In other words the higher the resistance, the slower the electrons flow through a device and the less power it consumes. Transistors work a little bit differently since by design they ideally never have a current flowing from Vcc to ground. Their power consumption is due to the properties of the materials they are made of and the frequency they are working at. Most actuators work a little bit differently as well because they are usually controlled by turning the voltage on and off at a certain rate called a duty cycle.
+## Power
+For our project we will typically have constant voltage sources that mostly deliver a constant potential difference. The power consumption of the device is its voltage multiplied by how much current it draws. Since we have a mostly constant voltage we can re-word that to be Power=V<sup>2</sup>/R. In other words the higher the resistance, the slower the electrons flow through a device and the less power it consumes. Transistors work a little bit differently since by design they ideally never have a current flowing from Vcc to ground. Their power consumption is due to the properties of the materials they are made of and the frequency they are working at. Most actuators work a little bit differently as well because they are usually controlled by turning the voltage on and off at a certain rate called a duty cycle.
 
 ### Transistor Power Draw: Static vs Dynamic 
 #### Static Power
@@ -7,3 +7,8 @@ Power drawn by transistors no matter what due to leakage current (power flowing 
 
 #### Dynamic Power
 Power drawn by transistors due to them having capacitance and charging and discharging power during logic level changes. This is the majority of the power draw and is related to the frequency of the device (higher frequency quicker switches, more power draw in IC).
+
+### Duty Cycle
+So for a lot of electrical devices such as motors, pulse width modifiers, etc the way they control the power (speed of motor) is by regulating how long the voltage is on and off for. The ratio of how long the device is on for versus the total operational period is called the duty cycle aka the power cycle and is typically represented as a percentage. A higher duty cycle means a higher power usage.
+
+![duty cycle formula](https://www.analog.com/-/media/images/analog-dialogue/en/volume-44/number-3/articles/optimizing-energy-use-in-advanced-sensors/ad44_08_eq-01.jpg?la=en)
