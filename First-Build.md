@@ -1,4 +1,4 @@
-### Parts list
+### Modules list
 
 |Role| Part | Desc | Voltage |
 |-|-|-|-|
