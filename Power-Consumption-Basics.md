@@ -12,3 +12,6 @@ Power drawn by transistors due to them having capacitance and charging and disch
 So for a lot of electrical devices such as motors, pulse width modifiers, etc the way they control the power (speed of motor) is by regulating how long the voltage is on and off for. The ratio of how long the device is on for versus the total operational period is called the duty cycle aka the power cycle and is typically represented as a percentage. A higher duty cycle means a higher power usage.
 
 ![duty cycle formula](https://www.analog.com/-/media/images/analog-dialogue/en/volume-44/number-3/articles/optimizing-energy-use-in-advanced-sensors/ad44_08_eq-01.jpg?la=en)
+
+### What happens if not enough voltage is supplied to  the mircocontroller?
+If your voltage drops below the minimum required for the mircocontroller to operate what happens is that there isn't enough of a potential difference for the logic gates to be operational. The problem is that you can get a state called brownout where some of the gates are operational and some aren't which would lead to super unpredictable operations. A lot of mircocontrollers have built in watchdogs for brownout detection that cause it to reset if it dips below the minimum voltage.
