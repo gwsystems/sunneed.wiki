@@ -7,7 +7,8 @@
 | Main Board | [Raspberry Pi A+](https://www.raspberrypi.org/products/raspberry-pi-3-model-a-plus/) | Low power draw built in networking easy to start with| 5V |
 | Peripheral device | Pixy 2 Camera | Camera module to test system with | 5V (cable less that 4 Feet) |
 | Response peripheral | LED Mike has in his tool kit | Simple secondary power usage device to help experiment with power budget | no more than 30mA |  
-| Network device | Raspberry Pi A plus built-in Bluetooth/BLE | If we want to do basic network transmissions, our board has built-in Bluetooth stuff | 5V | 
+| Network device | Raspberry Pi A plus built-in Bluetooth/BLE | If we want to do basic network transmissions, our board has built-in Bluetooth stuff | 5V |
+| Network device | [LBEE5PA1LD](https://wireless.murata.com/type1ld.html) | |
 
 
 ### Buying list
