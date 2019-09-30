@@ -15,7 +15,7 @@ Software cannot use too much of a resource since that will take power.
 If the battery dies, then the system dies with it; therefore, making sure the
 battery never reaches zero is the *fundamental* goal of sunneed. To that end,
 it should always be keeping an eye on the battery to take emergency measures
-if it gets in the red.[¹](#footnotes) But obviously, we want to come up with
+if it gets in the red.[¹](#footnotes)[²](#footnotes) But obviously, we want to come up with
 ways to achieve that fundamental goal preemptively rather than reactively, so
 we need to take the first step and limit the power draw of an application
 before. There are a number of ways to go about this. The main approach I have
@@ -76,3 +76,5 @@ can theoretically see a system that doesn't monitor its battery, but instead
 uses known power consumption metrics to accurately predict the power based on
 the total power consumed since a full charge. I don't know if there's any
 benefit to ditching the battery monitor, though.
+
+2: If solar panels are our main energy source going forward it might be worthwhile to look into having an incoming power profile based on time of day or maybe even through some sort of weather lookup (something simliar to `curl wttr.in`)
