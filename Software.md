@@ -3,19 +3,12 @@
 `sunneed` (**s**unneed **u**sers **n**eed **n**o **e**xternal **e**nergy
 **d**aemon) is the main software component of this project.
 
-### Regulation
-Software cannot use too much of a resource since that will take power.
-* CPU Memory Batter manager (if not abstracted by sunneed) Wi-Fi/BT Network
-* Motors
-
-## API Design
-
-### High-level overview
+## High-level overview
 
 If the battery dies, then the system dies with it; therefore, making sure the
 battery never reaches zero is the *fundamental* goal of sunneed. To that end,
 it should always be keeping an eye on the battery to take emergency measures
-if it gets in the red.[¹](#footnotes)[²](#footnotes) But obviously, we want to come up with
+if it gets in the red.[¹](#footnotes) But obviously, we want to come up with
 ways to achieve that fundamental goal preemptively rather than reactively, so
 we need to take the first step and limit the power draw of an application
 before. There are a number of ways to go about this. The main approach I have
@@ -44,7 +37,6 @@ should also keep in mind the prices for operations associated with othe parts of
 system, namely storage and RAM. CPU is its own beast, but I have a solidified
 version of the approach we've been discussing [below](#cycle-bank).
 
-
 *TODO: Talk about required equipment*
 
 *TODO: Record metrics for power draw of different system components*
@@ -67,14 +59,32 @@ having its cycles granted to it ahead of time, it is forcibly dealt with by
 it imposes upon applications and requires they interact directly with it
 or be killed.
 
-*TODO Come up with a formal spec for API calls accepted by sunneed*
+Currently we need to decide on how and when time requests will be processed.
+
+## API Calls
+
+First let's define some terminology:
+
+* **Resource**: the physical handler of an operation that takes power to perform. Examples include peripheral devices like cameras as well as system resources such as the CPU. Resources are usually defined by the *operation* that is performed through them. Resources have additional parameters such as wakeup time that are defined separately from the operation.
+
+* **Operation**: the action performed by a resource. Operations can be fixed tasks, like taking a picture with a camera, or can take parameters, such as rotating a servo to a specified position.
+
+* **Price**: the cost, in power, associated with one execution of an operation. Because operations can take parameters, different invocations of one operation may have different prices.
+
+*TODO: Are there any properties we can add to operations to make them more useful? One idea I had was ensuring operations are fixed-price, to allow for ahead-of-time computation of prices.*
+
+### COMPUTE(X)
+
+The client will use *X* time units of processor time. Returns a result code indicating if the request was granted.
+
+### REQUEST(O, B)
+
+The client wants the system to perform operation *O* and then store the results in buffer *B*. 
 
 # Footnotes
 
 1: Although certainly not within the realm of possibility anytime soon, I
 can theoretically see a system that doesn't monitor its battery, but instead
-uses known power consumption metrics to accurately predict the power based on
+uses known power consumption metrics to accurately predict the charge based on
 the total power consumed since a full charge. I don't know if there's any
 benefit to ditching the battery monitor, though.
-
-2: If solar panels are our main energy source going forward it might be worthwhile to look into having an incoming power profile based on time of day or maybe even through some sort of weather lookup (something simliar to `curl wttr.in`)
