@@ -3,7 +3,13 @@
 `sunneed` (**s**unneed **u**sers **n**eed **n**o **e**xternal **e**nergy
 **d**aemon) is the main software component of this project.
 
-## High-level overview
+## Goals
+
+* **Keep-alive**: `sunneed` does not let the battery die.
+* **Power and time efficiency**: if the system is at full battery, it means any additional charge will go to waste; thus, it is favorable to always be below maximum charge. If there is not enough power to do something, client applications should have some recourse beyond waiting for enough power if they have other things to do, since time spent waiting is time wasted.
+* **Multi-tenancy**: `sunneed` primarily targets multi-tenant systems, so care must be taken to hide as much tenant-specific information as possible.
+
+## Design basis
 
 If the battery dies, then the system dies with it; therefore, making sure the
 battery never reaches zero is the *fundamental* goal of sunneed. To that end,
@@ -11,75 +17,54 @@ it should always be keeping an eye on the battery to take emergency measures
 if it gets in the red.[¹](#footnotes) But obviously, we want to come up with
 ways to achieve that fundamental goal preemptively rather than reactively, so
 we need to take the first step and limit the power draw of an application
-before. There are a number of ways to go about this. The main approach I have
-in mind, and the one we have been discussing, is a daemon that aggressively
-constrains the power usage of client processes, blocking access to peripherals
-and system resources until "safe" to do so power-wise.
+well in advance of the battery reaching a critical state. We will do this with two techniques: power-dependent CPU scheduling, and power-based resource access control for external peripherals.
 
-Applications running on a `sunneed`-using host are blocked from making system
-calls related to I/O and must instead use one of `sunneed`'s library
-functions. The library function just uses a basic IPC connection of some kind
-to send the request for data to the currently running `sunneed`. Upon
-receiving one of those requests, `sunneed` weighs that application's power
-budget and the cost of the call in relation to the system's power budget and
-makes a decision on the syscall. After that, it sends a response containing a
-result code and any necessary data back to the client. The client process can
-then use the response data.
+We want to impose low programming overhead on client applications. Therefore,
+sunneed should play a passive role whenever possible, observing the power behaviors of
+currently-running processes and handling them appropriately. Applications already operate under the assumption that they can be halted at any moment, for any length of time, if the scheduler has more pressing matters to attend to. So let's have sunneed act as an auxiliary scheduler, stopping applications based on power usage (the serious logic behind this is below). This way, sunneed is completely invisible to the process (until they need to use an external device).
 
-`sunneed` follows a fairly standard client-server architecture, in this case
-serving the client applications with grants for power. The clients request
-these grants in order to use hardware peripherals; consider the desired
-action as the *operation* and the cost of power-time as the *price*. So, it 
-is necessary to give the daemon some kind mapping of operation → price. We
-can get as granular as we want here, but the idea we seem to be going towards
-is on the scale of power required per read(s) from a hardware peripheral. We
-should also keep in mind the prices for operations associated with othe parts of the 
-system, namely storage and RAM. CPU is its own beast, but I have a solidified
-version of the approach we've been discussing [below](#cycle-bank).
+Accesses to external devices will be handled separately from other power-consuming
+acts like using CPU or memory. The rationale behind this is that execution of instructions can be halted at any moment, meaning that pure-CPU computations can be divided into VERY granular pieces. Compare this to taking a photo with the camera, which requires a sudden burst of power to the camera that cannot be stopped in the middle.
 
-*TODO: Talk about required equipment*
+Although we do not want to impose too heavily upon application programmers,
+we can facilitate power management and help clients intelligently respond to power situations if they have some kind of interaction with
+sunneed beyond just being watched. For example, an application that wants to
+take a photo might find that there's not enough budget to do so. If that's the
+case, they might still have some CPU-based processing to do. Since using the CPU is a much more granular operation than taking a photo, it makes sense that they would try to run the processing and let sunneed pause them mid-computation to make more effective use of their time, especially if the alternative is to sit there doing nothing.
 
-*TODO: Record metrics for power draw of different system components*
+### Quantums
 
-### Cycle bank
+Let's call each time-of-day stretch a *drain epoch* (simply put, a day would have two drain epochs; a ~16-hour one during suntime and an ~8-hour one during moontime). At the start of each drain epoch, the `availableCharge` will be calculated based on what kind of epoch it is. The system should try to consume the epoch's `availableCharge` over the course of the epoch. To do this, we will divide the epoch into `x` quantums; then, our goal becomes to consume `availableCharge/x` each quantum. Each tenant is allotted a fraction of power each quantum relative to that tenant's priority (probably determined by how much money that tenant pays us). If a tenant asks to do a resource op that costs more than their remaining budget for that quantum, their request is rejected. A tenant that runs out of power budget doing CPU operations will be paused until they get another budget when the next quantum begins.
 
-An approach for CPU tracking agreed upon was to run the CPU at a constant 
-clock, only dropping to enter the processor's sleep state. With that 
-in place, we can charge applications by CPU time, and then just multiply
-that by the power/time usage, which we know ahead of time since the CPU
-clock is constant. We can consider the available CPU time between now and an
-arbitrary time ahead in the future to be the *reservoir* of the *cycle bank*
-(technically CPU time bank is a more accurate name but cycle bank sounds much
-better). The client asks sunneed for a special *operation* before doing its
-calculations: a request for some amount of CPU time. If `sunneed` decides to
-allow it, then the client is free to consume CPU time. If a client starts
-performing things (instead of just blocking on the request for time) without
-having its cycles granted to it ahead of time, it is forcibly dealt with by
-`sunneed`. In that way, it is similar to a CPU time overuse killer, except
-it imposes upon applications and requires they interact directly with it
-or be killed.
+#### Power debt/credit
 
-Currently we need to decide on how and when time requests will be processed.
+The above rules about rejecting power requests and pausing processes represent the general line of thinking for power budget management, but we will need to copy some features from similar systems to cover certain cases. We gave the example above of a process whose camera request is denied, but can still do some processing. What if it doesn't have any processing left to do, though? Our thinking there is within the bounds of the quantum, but we know that we actually have more power than that -- we have `availablePower`, minus whatever we've used this epoch! To save time, we can allot the camera request to the client, and simply decrement their `powerCredit` by however much is consumed. Conversely, the client can choose to manually go to sleep to save power. Then, we add whatever power they didn't consume to their `powerCredit`. When the next quantum rolls around, we add their `powerCredit` to whatever power they would have received normally. With this, we can give applications some flexibility in how they deal with power-constrained situations. It also solves the edge case of a single operation taking more power than available in a single quantum, which would be impossible as the process' budget would never be high enough to perform it.
 
-## API Calls
+### Power management math
 
-First let's define some terminology:
+Note that the solutions I present here ignore a lot of miscellaneous things that need to be accounted for, mostly related to error compensation.
 
-* **Resource**: the physical handler of an operation that takes power to perform. Examples include peripheral devices like cameras as well as system resources such as the CPU. Resources are usually defined by the *operation* that is performed through them. Resources have additional parameters such as wakeup time that are defined separately from the operation.
+At the beginning of a *solar drain epoch* (aka the morning but it sounds super cool right), we have `startCharge` units of power in the battery. We want to hit `maxCharge` by the end of the night. Using predictions, we can know in advance the `dailyChargeIntake`. With this we can have an `availableCharge = excessCharge = dailyChargeIntake - (maxCharge - startCharge)`.[²](#footnotes) Our goal is therefore to distribute the `availableCharge` to applications fairly. In a *lunar drain epoch* the situation is actually quite similar; we have a `startCharge` and we want to bring the battery down to a `minCharge`. Thus, our "`availableCharge`" in this situation is just `startCharge - minCharge`.
 
-* **Operation**: the action performed by a resource. Operations can be fixed tasks, like taking a picture with a camera, or can take parameters, such as rotating a servo to a specified position.
+## Code stuff
 
-* **Price**: the cost, in power, associated with one execution of an operation. Because operations can take parameters, different invocations of one operation may have different prices.
+### Resource profiler
 
-*TODO: Are there any properties we can add to operations to make them more useful? One idea I had was ensuring operations are fixed-price, to allow for ahead-of-time computation of prices.*
+*NOTE: This is all tentative; anywhere I say something definitively, it is implied that the point is open for discussion*
 
-### COMPUTE(X)
+Physical resource requests will constitute a significant portion of power used. The model that we describe above necessitates knowing the cost of a resource use to know whether to grant or deny the requests. Thus, the system should at startup, perform some sample request on each device. This will require some investment on the part of the people deploying the `sunneed`-powered system; they will have to write code to register each physical resource they want to use. The deployer will write this code in a special file/function/whatever that is run on sunneed startup; sunneed will perform each given call, calculate the difference in remaining battery before and after the call, and then use that metric during its regular runtime when the call is made to check if the call is within budget.
 
-The client will use *X* time units of processor time. Returns a result code indicating if the request was granted.
+I have a couple of issues with this approach -- we would need a way to ensure constant power usage bounds on the calls. I could see a client doing something like `if (SUNNEED_STARTUP == true) /* Some efficient code that uses little power */ else /* Super power heavy code*/`.
 
-### REQUEST(O, B)
+### Scheduler
 
-The client wants the system to perform operation *O* and then store the results in buffer *B*. 
+*TODO: More solid distinction between clients and processes—should clients specify specific weights for budgets for individual processes?*
+
+*TODO: Deeper implementation details; how should CPU usage be recorded?*
+
+*TODO: Get a better sense of time scale, i.e. how often should sunneed check CPU usage, how small should quantums be*
+
+The scheduler portion of `sunneed` is quite simple. At the start of a quantum, the power budget for the quantum is calculated as described above. Each process is given a fraction of the power budget proportional to their tenant's investment. `sunneed` checks CPU usage of each tenant process and subtracts from their budget the CPU usage multiplied by the power cost of the CPU. If a process uses up all of its power budget, it is put to sleep until it gets its budget back when the next quantum rolls around.
 
 # Footnotes
 
@@ -88,3 +73,9 @@ can theoretically see a system that doesn't monitor its battery, but instead
 uses known power consumption metrics to accurately predict the charge based on
 the total power consumed since a full charge. I don't know if there's any
 benefit to ditching the battery monitor, though.
+
+2: There are some additional concerns, such as the fact that a battery at its
+`maxCharge` cannot be charged any further, so we would essentially be wasting
+`dailyChargeIntake` if we don't make use of it at the time. The dumb solution
+to this is pretty much to tell applications to go crazy and gobble up as much
+power as they want (for a brief duration) if the battery is at `maxCharge` during the daytime.
