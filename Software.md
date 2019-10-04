@@ -6,7 +6,7 @@
 ## Goals
 
 * **Keep-alive**: `sunneed` does not let the battery die.
-* **Power and time efficiency**: if the system is at full battery, it means any additional charge will go to waste; thus, it is favorable to always be below maximum charge. If there is not enough power to do something, client applications should have some recourse beyond waiting for enough power if they have other things to do, since time spent waiting is time wasted.
+* **Power and time efficiency**: if the system is at full battery while charging, it means any additional charge will go to waste; thus, it is favorable to always be below maximum charge while charging. If there is not enough power to do something, client applications should have some recourse beyond waiting for enough power if they have other things to do, since time spent waiting is time wasted.
 * **Multi-tenancy**: `sunneed` primarily targets multi-tenant systems, so care must be taken to hide as much tenant-specific information as possible.
 
 ## Design basis
