@@ -54,7 +54,7 @@ At the beginning of a *solar drain epoch* (aka the morning but it sounds super c
 
 Physical resource requests will constitute a significant portion of power used. The model that we describe above necessitates knowing the cost of a resource use to know whether to grant or deny the requests. Thus, the system should at startup, perform some sample request on each device. This will require some investment on the part of the people deploying the `sunneed`-powered system; they will have to write code to register each physical resource they want to use. The deployer will write this code in a special file/function/whatever that is run on sunneed startup; sunneed will perform each given call, calculate the difference in remaining battery before and after the call, and then use that metric during its regular runtime when the call is made to check if the call is within budget.
 
-I have a couple of issues with this approach -- we would need a way to ensure constant power usage bounds on the calls. I could see a client doing something like `if (SUNNEED_STARTUP == true) /* Some efficient code that uses little power */ else /* Super power heavy code*/`.
+I see the issues with this approach. We would need a way to ensure constant (or near-constant) power usage bounds on the calls, or rather, the deployers themselves would have to make sure that power cost doesn't fluctuate between subsequent calls. This might not entirely be a bad thing, as it encourages resource access functions that are granular and avoid excessive logic.
 
 ### Scheduler
 
