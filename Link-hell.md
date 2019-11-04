@@ -1,6 +1,7 @@
 # Info
 
 * [Pi Zero W wiring diagram](https://pi4j.com/1.2/pins/model-zerow-rev1.html)
+* [Battery Babysitter hookup guide](https://learn.sparkfun.com/tutorials/battery-babysitter-hookup-guide)
 
 # Papers
 
