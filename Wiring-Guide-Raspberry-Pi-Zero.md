@@ -20,5 +20,5 @@ Pins 1 and 2 are on the side where the SD card is and the numbers go down vertic
 |7| N/A| 8| Serial TX(white wire)|
 |9| i2c ground| 10| Serial RX(green wire)|
 |11|N/A| 12| N/A|
-|13|N/A| 14| UART ground |
+|13|N/A| 14| Serial ground |
 |15-39| N/A| 16-40| N/A|
