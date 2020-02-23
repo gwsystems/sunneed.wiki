@@ -48,7 +48,7 @@ At the beginning of a *solar drain epoch* (aka the morning but it sounds super c
 
 ### Power proportions
 
-At the beginning of a quantum, each tenant has a power proportion of `1/N` where N is the number of tenants. `availableCharge` is set to the present available charge of the system's battery, and each tenant's `chargeUsed` is set to 0. A process is allowed to use at most `availableCharge * powerProportion` charge in the coming quantum. At the end of a quantum, the power proportion of tenants is recalculated to `chargeUsed / availableCharge`.
+At the beginning of runtime, each tenant has a power proportion of `1/N` where N is the number of tenants. At the start of a quantum, `availableCharge` is set to the present available charge of the system's battery, and each tenant's `chargeUsed` is set to 0. A process is allowed to use at most `availableCharge * powerProportion` charge in the coming quantum. At the end of a quantum, the power proportion of tenants is recalculated to `chargeUsed / availableCharge`.
 
 ## Code stuff
 
