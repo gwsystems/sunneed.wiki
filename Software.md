@@ -46,6 +46,10 @@ Note that the solutions I present here ignore a lot of miscellaneous things that
 
 At the beginning of a *solar drain epoch* (aka the morning but it sounds super cool right), we have `startCharge` units of power in the battery. We want to hit `maxCharge` by the end of the night. Using predictions, we can know in advance the `dailyChargeIntake`. With this we can have an `availableCharge = excessCharge = dailyChargeIntake - (maxCharge - startCharge)`.[²](#footnotes) Our goal is therefore to distribute the `availableCharge` to applications fairly. In a *lunar drain epoch* the situation is actually quite similar; we have a `startCharge` and we want to bring the battery down to a `minCharge`. Thus, our "`availableCharge`" in this situation is just `startCharge - minCharge`.
 
+### Power proportions
+
+At the beginning of a quantum, each tenant has a power proportion of `1/N` where N is the number of tenants. `availableCharge` is set to the present available charge of the system's battery, and each tenant's `chargeUsed` is set to 0. A process is allowed to use at most `availableCharge * powerProportion` charge in the coming quantum. At the end of a quantum, the power proportion of tenants is recalculated to `chargeUsed / availableCharge`.
+
 ## Code stuff
 
 ### Kernel interaction
