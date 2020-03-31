@@ -4,6 +4,7 @@
 * [Battery Babysitter hookup guide](https://learn.sparkfun.com/tutorials/battery-babysitter-hookup-guide)
 * [Battery Babysitter specs (see page 11 for I²C commands)](https://cdn.sparkfun.com/datasheets/Prototyping/bq27441-g1.pdf)
 * [Linux I2C interface docs](https://www.kernel.org/doc/Documentation/i2c/dev-interface)
+* [fswebcam](https://github.com/fsphil/fswebcam) 
 
 # Linux
 * [seccomp-bpf example](https://blog.yadutaf.fr/2014/05/29/introduction-to-seccomp-bpf-linux-syscall-filter/)
