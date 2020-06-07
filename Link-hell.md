@@ -9,6 +9,7 @@
 # Linux
 * [seccomp-bpf example](https://blog.yadutaf.fr/2014/05/29/introduction-to-seccomp-bpf-linux-syscall-filter/)
 * [seccomp-bpf documentation home](https://www.kernel.org/doc/html/v4.16/userspace-api/seccomp_filter.html)
+* [`LD_PRELOAD` extra information](https://github.com/gaul/awesome-ld-preload)
 
 # Papers
 
