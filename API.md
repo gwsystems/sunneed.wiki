@@ -24,6 +24,10 @@ Returns a double.
 
 An instance of type `suneed_device_type` that defines how sunneed should interact with this device. See [Device Types](#device-types)
 
+### get_device_type_data
+
+Returns an instance of one of the `device_type_*` structs defined in `sunneed_device_type.h`.
+
 ## Device types
 
 There is currently one device type:
