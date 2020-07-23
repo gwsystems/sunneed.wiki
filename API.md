@@ -26,7 +26,7 @@ An instance of type `suneed_device_type` that defines how sunneed should interac
 
 ### get_device_type_data
 
-Returns an instance of one of the `device_type_*` structs defined in `sunneed_device_type.h`.
+Returns an instance of one of the `device_type_*` structs defined in `sunneed_device_type.h`. This must correspond with the `device_type_kind`.
 
 ## Device types
 
