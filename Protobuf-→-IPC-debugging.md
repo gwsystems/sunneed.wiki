@@ -31,3 +31,5 @@ if ((msg_len / 2) % 2 == 1)
     msg_len++;
 SunneedRequest *request = sunneed_request__unpack(NULL, msg_len, nng_msg_body(msg));
 ```
+
+There's definitely more to this issue (why does adding specifically 1 solve it) but I've tested this a bunch and never got NULL.
